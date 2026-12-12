@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b32">
+<meta name="description" content="Kalkulator konversi diameter dan jarak tulangan beton.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Rebar Converter</title>
+<style>
+:root{--green:#123b32;--green2:#1e6654;--bg:#f2f5f3;--ink:#17231f;--muted:#65736d;--line:#dce5df;--white:#fff;--gold:#e6b85c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--green),#1c5949);color:white;padding:24px 20px 30px;border-radius:0 0 26px 26px}
+.top{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#ffffff1c;display:grid;place-items:center;font-size:24px}
+h1{font-size:21px;margin:0;letter-spacing:.3px}header p{margin:5px 0 0;color:#d4e5dd;font-size:13px}
+main{max-width:600px;margin:-13px auto 0;padding:0 15px 35px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 5px 18px #163b2c0a}
+.section-title{font-size:14px;font-weight:750;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:0 0 7px}
+input,select{width:100%;border:1px solid var(--line);background:#fbfcfb;border-radius:11px;padding:13px 12px;font-size:16px;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #1e665419}
+.unit{font-size:11px;color:var(--muted);margin-top:5px}
+button{border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:750;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%;margin-top:16px}
+.secondary{background:#eaf1ed;color:var(--green);width:100%;margin-top:9px}
+.result{background:linear-gradient(145deg,#123b32,#1d5c4b);color:white;border-radius:18px;padding:18px;margin-bottom:14px}
+.result .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#c7dfd4;font-weight:700}
+.big{font-size:36px;font-weight:850;line-height:1.15;margin:7px 0 3px}.big small{font-size:15px;font-weight:650}
+.sub{font-size:12px;color:#d6e6df}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}
+.metric{background:#ffffff14;border:1px solid #ffffff20;border-radius:12px;padding:11px}
+.metric span{display:block;color:#c9ddd4;font-size:11px}.metric strong{display:block;font-size:17px;margin-top:4px}
+.note{font-size:12px;line-height:1.55;color:var(--muted)}
+.warning{display:none;background:#fff6e5;border:1px solid #f0d9a8;color:#74531a;border-radius:12px;padding:11px;font-size:12px;margin-top:12px}
+footer{text-align:center;color:#89958f;font-size:11px;padding:8px 0 18px}
+@media(max-width:370px){.grid{gap:8px}.card{padding:15px}.big{font-size:31px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo">▥</div><div><h1>REBAR CONVERTER</h1><p>Kalkulator konversi diameter & jarak tulangan</p></div></div></header>
+<main>
+  <section class="card">
+    <h2 class="section-title">⚙️ Data tulangan awal</h2>
+    <div class="grid">
+      <div class="field"><label for="d1">Diameter awal</label><select id="d1"></select><div class="unit">mm</div></div>
+      <div class="field"><label for="s1">Jarak awal</label><input id="s1" type="number" min="1" step="1" value="200"><div class="unit">mm</div></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2 class="section-title">⇄ Tulangan pengganti</h2>
+    <div class="grid">
+      <div class="field"><label for="d2">Diameter pengganti</label><select id="d2"></select><div class="unit">mm</div></div>
+      <div class="field"><label for="rounding">Pembulatan jarak</label><select id="rounding"><option value="down">Ke bawah (lebih konservatif)</option><option value="nearest">Terdekat</option><option value="up">Ke atas</option></select></div>
+    </div>
+    <button class="primary" id="calc">HITUNG KONVERSI</button>
+    <button class="secondary" id="swap">⇅ Tukar diameter awal & pengganti</button>
+    <div class="warning" id="warning"></div>
+  </section>
+  <section class="result" aria-live="polite">
+    <div class="eyebrow">Jarak tulangan pengganti</div>
+    <div class="big" id="spacing">— <small>mm</small></div>
+    <div class="sub" id="formula">Masukkan data lalu tekan Hitung Konversi.</div>
+    <div class="metrics">
+      <div class="metric"><span>Luas baja awal As/m</span><strong id="as1">—</strong></div>
+      <div class="metric"><span>Luas baja pengganti As/m</span><strong id="as2">—</strong></div>
+      <div class="metric"><span>Rasio As pengganti</span><strong id="ratio">—</strong></div>
+      <div class="metric"><span>Selisih luas baja</span><strong id="diff">—</strong></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2 class="section-title">📐 Dasar perhitungan</h2>
+    <p class="note">Konversi mempertahankan luas penampang tulangan per meter (As/m), dengan asumsi jumlah lapis, mutu baja, jenis tulangan, dan kondisi penyaluran sama.</p>
+    <p class="note"><b>As/m = (π × d² / 4) × (1000 / s)</b><br>Jarak teoritis pengganti = s awal × (d pengganti / d awal)².</p>
+    <p class="note">Hasil pembulatan ke bawah umumnya menjaga As/m tidak kurang dari tulangan awal. Tetap periksa ketentuan jarak maksimum/minimum, selimut beton, retak, penyaluran, sambungan, dan desain struktur sesuai SNI 2847:2019. Aplikasi ini alat bantu hitung, bukan pengganti pemeriksaan/perencanaan engineer.</p>
+  </section>
+  <footer>REBAR CONVERTER • Alat bantu perhitungan teknik sipil</footer>
+</main>
+<script>
+const sizes=[6,8,10,12,13,16,19,22,25,28,32,36,40];
+const $=id=>document.getElementById(id);
+for(const id of ['d1','d2']){sizes.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='D'+n;$(id).appendChild(o);});}
+$('d1').value='16';$('d2').value='12';
+function fmt(n,d=2){return Number(n).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function calculate(){
+ const d1=+$('d1').value,d2=+$('d2').value,s1=+$('s1').value;
+ const warn=$('warning');warn.style.display='none';
+ if(!(s1>0)&&Number.isFinite(s1)){warn.textContent='Jarak awal harus lebih besar dari 0 mm.';warn.style.display='block';return;}
+ if(!Number.isFinite(s1)||s1<=0){warn.textContent='Masukkan jarak awal yang valid.';warn.style.display='block';return;}
+ const theoretical=s1*(d2*d2)/(d1*d1);
+ let spacing=theoretical;
+ if($('rounding').value==='down') spacing=Math.floor(theoretical);
+ if($('rounding').value==='up') spacing=Math.ceil(theoretical);
+ spacing=Math.max(1,spacing);
+ const a1=Math.PI*d1*d1/4*1000/s1;
+ const a2=Math.PI*d2*d2/4*1000/spacing;
+ const ratio=a2/a1*100,diff=(a2-a1)/a1*100;
+ $('spacing').innerHTML=fmt(spacing,0)+' <small>mm</small>';
+ $('formula').textContent=`D${d1} @ ${fmt(s1,0)} mm → D${d2} @ ${fmt(spacing,0)} mm (teoritis ${fmt(theoretical,2)} mm)`;
+ $('as1').textContent=fmt(a1,1)+' mm²/m';
+ $('as2').textContent=fmt(a2,1)+' mm²/m';
+ $('ratio').textContent=fmt(ratio,2)+'%';
+ $('diff').textContent=(diff>=0?'+':'')+fmt(diff,2)+'%';
+ if(a2+1e-8<a1){warn.textContent='Perhatian: As/m pengganti lebih kecil dari tulangan awal. Jangan gunakan tanpa evaluasi/perhitungan desain.';warn.style.display='block';}
+}
+$('calc').addEventListener('click',calculate);
+$('swap').addEventListener('click',()=>{const a=$('d1').value;$('d1').value=$('d2').value;$('d2').value=a;calculate();});
+['d1','d2','s1','rounding'].forEach(id=>$(id).addEventListener('change',calculate));
+calculate();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
